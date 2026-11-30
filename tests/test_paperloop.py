@@ -6,6 +6,8 @@ Claude Code's hook contract, a reply captured from remarkable-mcp, and what the 
 import asyncio
 import io
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -25,8 +27,7 @@ def sandbox(tmp_path, monkeypatch):
     for name in ("STATE_FILE", "APPROVALS_FILE", "PROJECTS_FILE", "HOLD_FLAG", "HOOK_LOG"):
         monkeypatch.setattr(paperloop, name, tmp_path / name.lower())
     monkeypatch.setattr(paperloop, "INK_DIR", tmp_path / "ink")
-    monkeypatch.setattr(paperloop, "SETTINGS_FILE", tmp_path / "claude" / "settings.json")
-    monkeypatch.setattr(paperloop, "SKILL_FILE", tmp_path / "claude" / "skills" / "ink" / "SKILL.md")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", PROJECT)
     paperloop.PROJECTS_FILE.write_text(f"{PROJECT}\n")
 
@@ -277,7 +278,7 @@ THEIR_SETTINGS = {
 
 
 def settings():
-    return json.loads(paperloop.SETTINGS_FILE.read_text())
+    return json.loads(paperloop.settings_file().read_text())
 
 
 def our_entries(event):
@@ -286,8 +287,8 @@ def our_entries(event):
 
 @pytest.fixture
 def their_settings():
-    paperloop.SETTINGS_FILE.parent.mkdir(parents=True)
-    paperloop.SETTINGS_FILE.write_text(json.dumps(THEIR_SETTINGS))
+    paperloop.settings_file().parent.mkdir(parents=True)
+    paperloop.settings_file().write_text(json.dumps(THEIR_SETTINGS))
 
 
 def test_install_adds_three_entries_and_keeps_the_users_hooks(their_settings):
@@ -300,7 +301,7 @@ def test_install_adds_three_entries_and_keeps_the_users_hooks(their_settings):
     commands = json.dumps(settings())
     for theirs in ("their-plan-check", "their-bash-log", "their-stop-hook"):
         assert theirs in commands
-    assert "paperloop.py" in paperloop.SKILL_FILE.read_text() and "{{" not in paperloop.SKILL_FILE.read_text()
+    assert "paperloop.py" in paperloop.skill_file().read_text() and "{{" not in paperloop.skill_file().read_text()
 
 
 def test_installing_twice_changes_nothing_more(their_settings):
@@ -314,7 +315,7 @@ def test_uninstall_restores_the_users_settings_exactly(their_settings):
     paperloop.install()
     paperloop.uninstall()
     assert settings() == THEIR_SETTINGS
-    assert not paperloop.SKILL_FILE.exists()
+    assert not paperloop.skill_file().exists()
 
 
 def test_install_works_with_no_settings_file_and_uninstall_leaves_it_empty():
@@ -325,8 +326,49 @@ def test_install_works_with_no_settings_file_and_uninstall_leaves_it_empty():
 
 
 def test_another_skill_named_ink_is_left_alone():
-    paperloop.SKILL_FILE.parent.mkdir(parents=True)
-    paperloop.SKILL_FILE.write_text("# My own ink skill\n")
+    paperloop.skill_file().parent.mkdir(parents=True)
+    paperloop.skill_file().write_text("# My own ink skill\n")
     paperloop.install()
     paperloop.uninstall()
-    assert paperloop.SKILL_FILE.read_text() == "# My own ink skill\n"
+    assert paperloop.skill_file().read_text() == "# My own ink skill\n"
+
+
+# --- which Claude Code config folder gets the install ---
+
+def run_installer(command, home, config_dir=None):
+    """Run the script as a person would, with its own HOME, so the real ~/.claude is never touched."""
+    env = {**os.environ, "HOME": str(home)}
+    env.pop("CLAUDE_CONFIG_DIR", None)
+    if config_dir:
+        env["CLAUDE_CONFIG_DIR"] = str(config_dir)
+    script = Path(paperloop.__file__)
+    subprocess.run([sys.executable, str(script), command], env=env, check=True, capture_output=True)
+
+
+def has_our_hooks(config_dir):
+    file = config_dir / "settings.json"
+    return file.exists() and "paperloop.py" in file.read_text()
+
+
+def test_install_goes_to_dot_claude_when_no_profile_is_selected(tmp_path):
+    run_installer("install", home=tmp_path)
+    assert has_our_hooks(tmp_path / ".claude")
+    assert (tmp_path / ".claude" / "skills" / "ink" / "SKILL.md").exists()
+
+
+def test_install_goes_to_the_selected_profile_folder(tmp_path):
+    # Claude Code reads its settings, hooks and skills from CLAUDE_CONFIG_DIR when that is set.
+    profile = tmp_path / "profiles" / "personal"
+    run_installer("install", home=tmp_path, config_dir=profile)
+    assert has_our_hooks(profile)
+    assert (profile / "skills" / "ink" / "SKILL.md").exists()
+    assert not (tmp_path / ".claude").exists()
+
+
+def test_uninstalling_one_profile_leaves_the_others_installed(tmp_path):
+    personal, work = tmp_path / "personal", tmp_path / "work"
+    run_installer("install", home=tmp_path, config_dir=personal)
+    run_installer("install", home=tmp_path, config_dir=work)
+    run_installer("uninstall", home=tmp_path, config_dir=work)
+    assert has_our_hooks(personal)
+    assert not has_our_hooks(work)

@@ -55,6 +55,8 @@ Each plan is typeset at the Paper Pro's exact screen size, so nothing is scaled.
    uv run paperloop/paperloop.py install
    ```
 
+   If you keep a separate Claude Code config folder per account, read [Other Claude accounts, profiles and machines](#other-claude-accounts-profiles-and-machines) first.
+
 5. Allow a project. Run this inside each project whose plans may go to the tablet. Nothing is sent from a project you have not allowed.
 
    ```bash
@@ -89,7 +91,7 @@ Run these as `uv run /path/to/paperloop/paperloop.py <command>`.
 
 | Command | What it does |
 |---|---|
-| `install`, `uninstall` | Add or remove the hooks and the `/ink` skill in `~/.claude` |
+| `install`, `uninstall` | Add or remove the hooks and the `/ink` skill in Claude Code's config folder |
 | `allow [FOLDER]` | Let plans from this project folder go to the tablet |
 | `hold on`, `hold off` | Switch hands-off review |
 | `ink` | Save the latest plan's pages as images, marked `ink` or `clean` |
@@ -98,6 +100,32 @@ Run these as `uv run /path/to/paperloop/paperloop.py <command>`.
 | `call TOOL [JSON]` | Call a remarkable-mcp tool directly |
 
 To stop sending from a project, delete its line from `projects.txt`.
+
+## Other Claude accounts, profiles and machines
+
+Paperloop has three parts, and each is tied to something different.
+
+| Part | Where it lives | Tied to |
+|---|---|---|
+| Tablet pairing | `~/.rmapi` | Your user on this computer. Every Claude account here shares it |
+| Hooks and `/ink` | Claude Code's config folder | That one config folder |
+| Allowed projects and revision history | The paperloop folder | Everything on this computer |
+
+What that means in practice:
+
+- **You switch Claude accounts by logging out and in.** Nothing to do. The pairing and the hooks stay as they are.
+- **You keep one config folder per account** and select it with `CLAUDE_CONFIG_DIR`. Run `install` once for each folder that should have the loop, with that folder selected:
+
+  ```bash
+  CLAUDE_CONFIG_DIR=~/.claude-work uv run paperloop/paperloop.py install
+  ```
+
+  A profile you skip has no hooks and sends nothing, which suits a profile for confidential work. Without the variable, `install` uses `~/.claude`, which is also what the desktop app reads.
+- **You add a second computer for the same tablet.** Clone, `install` and `allow` there, and pair once on that computer with a new one-time code. That adds a second pairing and the first keeps working. Skip step 3: the folder already exists, and creating it again makes a duplicate. Revisions are counted per computer, so both can produce an `r1` of a plan with the same title.
+- **Someone else uses it with their own tablet.** They pair with their own reMarkable account. Nothing is shared.
+- **Cloud sessions** (Claude Code on the web) are not supported. They do not run your local hooks and do not have the pairing.
+
+You never need to register again because of a Claude account change. Register again only on a new computer or a new user account on it.
 
 ## How it works
 
@@ -163,6 +191,7 @@ Not checked yet:
 - Other reMarkable models. The page size in `tablet.css` is the Paper Pro's.
 - Linux, Windows and Intel Macs.
 - Plans longer than three pages.
+- A live plan in a session that uses `CLAUDE_CONFIG_DIR`. The installer is tested for it; a real session under a profile folder is not.
 
 Known limits:
 
@@ -183,7 +212,7 @@ Agents other than Claude Code can use the loop without hooks: `send` a Markdown 
 ./tests/run
 ```
 
-34 offline tests, no tablet or account needed. They cover the page size, the allowlist, the hook contract with Claude Code, the ink-detection logic, and install and uninstall.
+37 offline tests, no tablet or account needed. They cover the page size, the allowlist, the hook contract with Claude Code, the ink-detection logic, and install and uninstall, including per-account config folders.
 
 ## Credits and license
 

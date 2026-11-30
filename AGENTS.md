@@ -7,7 +7,7 @@ Read [README.md](README.md) first for what the loop does.
 ## Three things to leave to the person
 
 1. **The pairing code.** It is a credential for their reMarkable account. Ask them to run the `--register` command themselves. Never ask them to paste the code to you.
-2. **Which projects are allowed.** Plans from an allowed project are uploaded to reMarkable's cloud. Run `allow` only for a project the person named.
+2. **Which projects are allowed, and which Claude profiles get the hooks.** Plans from an allowed project are uploaded to reMarkable's cloud. Run `allow` only for a project the person named, and `install` only into a config folder they want it in.
 3. **remarkable-mcp's delete confirmation.** The tool refuses deletes from a script. Do not switch that off. Paperloop archives instead of deleting.
 
 ## Set up
@@ -21,12 +21,14 @@ PAPERLOOP=/absolute/path/to/paperloop
 | Step | Command | Expect |
 |---|---|---|
 | 1. Tools | `uv --version` and `brew list pango` | Both succeed. If not: install uv, `brew install pango` |
-| 2. Offline tests | `"$PAPERLOOP/tests/run"` | `34 passed` |
+| 2. Offline tests | `"$PAPERLOOP/tests/run"` | `37 passed` |
 | 3. Pairing (the person runs it) | `uvx remarkable-mcp --register THEIR_CODE` | `Registration complete.` and a token file at `~/.rmapi` |
 | 4. Connection | `uv run "$PAPERLOOP/paperloop.py" call remarkable_status` | `"status": "connected"` and `"upload": true` |
-| 5. Tablet folder | `uv run "$PAPERLOOP/paperloop.py" call remarkable_mkdir '{"folder_name": "Claude plans"}'` | `"created": true`. Run it once only: a second run makes a second folder with the same name |
-| 6. Hooks and skill | `uv run "$PAPERLOOP/paperloop.py" install` | Three lines: hooks added, `/ink` skill written, no project allowed yet |
+| 5. Tablet folder | `uv run "$PAPERLOOP/paperloop.py" call remarkable_mkdir '{"folder_name": "Claude plans"}'` | `"created": true`. Run it once per tablet, not per computer: a second run makes a second folder with the same name |
+| 6. Hooks and skill | `uv run "$PAPERLOOP/paperloop.py" install` | Three lines: hooks added, `/ink` skill written, no project allowed yet. The first line names the settings file it wrote |
 | 7. Allow a project | `uv run "$PAPERLOOP/paperloop.py" allow /path/to/project` | `plans presented in … are now sent to the tablet` |
+
+Step 6 installs into one Claude Code config folder: `$CLAUDE_CONFIG_DIR` if that is set in the shell you run it from, otherwise `~/.claude`. A person who keeps one config folder per account needs one `install` per folder, each run with that folder in `CLAUDE_CONFIG_DIR`. The desktop app reads `~/.claude`. Step 3 is per computer user and is never repeated for a Claude account.
 
 If step 2 fails only in the two page tests with a pango error, step 1 was skipped. If step 3 prints `HTTP 400`, the code expired or was already used: codes are single-use.
 
@@ -142,5 +144,6 @@ Settings you can change without editing code:
 | `cannot load library 'libpango…'` in `hook.log` | pango missing | `brew install pango` |
 | `ink` says "no change since it was sent" | The tablet has not synced | Ask the person to close the document and wait a minute on Wi-Fi |
 | Two documents with the same name on the tablet | `state.json` was removed, so revision numbers restarted | Harmless. Archive the older one by hand |
+| It works in one Claude profile but not another | The hooks are in a different config folder | Run `install` again with that profile's `CLAUDE_CONFIG_DIR` set |
 | The plan dialog does not appear | Hands-off review is on | `uv run "$PAPERLOOP/paperloop.py" hold off` |
 | Registration fails with `HTTP 400` | The one-time code was used or expired | The person gets a new code |
