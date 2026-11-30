@@ -212,12 +212,17 @@ def latest_plan(cwd: Path) -> tuple[str, dict] | None:
     return max(state.items(), key=lambda item: item[1]["sent_at"], default=None)
 
 
+def listed_projects() -> list[str]:
+    if not PROJECTS_FILE.exists():
+        return []
+    return [line.strip() for line in PROJECTS_FILE.read_text().splitlines() if line.strip()]
+
+
 def allowed(project: str) -> bool:
     """Plans leave this machine only from projects listed in projects.txt: a folder, or anything inside it."""
-    if not PROJECTS_FILE.exists():
-        return False
-    listed = [Path(line.strip()) for line in PROJECTS_FILE.read_text().splitlines() if line.strip()]
-    return any(Path(project) == folder or folder in Path(project).parents for folder in listed)
+    return any(
+        Path(project) == Path(folder) or Path(folder) in Path(project).parents for folder in listed_projects()
+    )
 
 
 def approved_since(project: str, moment: str) -> bool:
@@ -452,7 +457,7 @@ def set_hold(on: bool) -> None:
 
 
 def allow(folder: Path) -> None:
-    listed = PROJECTS_FILE.read_text().splitlines() if PROJECTS_FILE.exists() else []
+    listed = listed_projects()
     if str(folder) not in listed:
         PROJECTS_FILE.write_text("".join(f"{line}\n" for line in [*listed, str(folder)]))
     print(f"plans presented in {folder} are now sent to the tablet")
@@ -530,7 +535,12 @@ def install() -> None:
     else:
         print(f"{skill_file()} belongs to another skill and was left alone: /ink is not installed")
     PROJECTS_FILE.touch()
-    print("no project is allowed yet: run `allow` in each project whose plans may go to the tablet")
+    if not listed_projects():
+        print("no project is allowed yet: run `allow` in each project whose plans may go to the tablet")
+        return
+    print("plans are sent from these projects (the list is shared by every Claude profile):")
+    for project in listed_projects():
+        print(f"  {project}")
 
 
 def uninstall() -> None:

@@ -212,7 +212,7 @@ Agents other than Claude Code can use the loop without hooks: `send` a Markdown 
 ./tests/run
 ```
 
-37 offline tests, no tablet or account needed. They cover the page size, the allowlist, the hook contract with Claude Code, the ink-detection logic, and install and uninstall, including per-account config folders.
+Offline tests, no tablet or account needed. They cover the page size, the allowlist, the hook contract with Claude Code, the ink-detection logic, and install and uninstall, including per-account config folders.
 
 ## Credits and license
 
