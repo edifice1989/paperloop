@@ -372,3 +372,20 @@ def test_uninstalling_one_profile_leaves_the_others_installed(tmp_path):
     run_installer("uninstall", home=tmp_path, config_dir=work)
     assert has_our_hooks(personal)
     assert not has_our_hooks(work)
+
+
+# --- what install says about allowed projects ---
+
+def test_install_says_so_when_no_project_is_allowed(capsys):
+    paperloop.PROJECTS_FILE.write_text("")
+    paperloop.install()
+    assert "no project is allowed yet" in capsys.readouterr().out
+
+
+def test_install_names_the_projects_that_are_already_allowed(capsys):
+    # The list is shared by every Claude profile, so a second install usually finds it filled in.
+    paperloop.PROJECTS_FILE.write_text("/work/app\n/work/site\n")
+    paperloop.install()
+    said = capsys.readouterr().out
+    assert "/work/app" in said and "/work/site" in said
+    assert "no project is allowed yet" not in said

@@ -21,11 +21,11 @@ PAPERLOOP=/absolute/path/to/paperloop
 | Step | Command | Expect |
 |---|---|---|
 | 1. Tools | `uv --version` and `brew list pango` | Both succeed. If not: install uv, `brew install pango` |
-| 2. Offline tests | `"$PAPERLOOP/tests/run"` | `37 passed` |
+| 2. Offline tests | `"$PAPERLOOP/tests/run"` | A last line ending in `passed`, with no `failed` |
 | 3. Pairing (the person runs it) | `uvx remarkable-mcp --register THEIR_CODE` | `Registration complete.` and a token file at `~/.rmapi` |
 | 4. Connection | `uv run "$PAPERLOOP/paperloop.py" call remarkable_status` | `"status": "connected"` and `"upload": true` |
 | 5. Tablet folder | `uv run "$PAPERLOOP/paperloop.py" call remarkable_mkdir '{"folder_name": "Claude plans"}'` | `"created": true`. Run it once per tablet, not per computer: a second run makes a second folder with the same name |
-| 6. Hooks and skill | `uv run "$PAPERLOOP/paperloop.py" install` | Three lines: hooks added, `/ink` skill written, no project allowed yet. The first line names the settings file it wrote |
+| 6. Hooks and skill | `uv run "$PAPERLOOP/paperloop.py" install` | Hooks added (the line names the settings file it wrote), `/ink` skill written, then either `no project is allowed yet` or the list of projects already allowed |
 | 7. Allow a project | `uv run "$PAPERLOOP/paperloop.py" allow /path/to/project` | `plans presented in … are now sent to the tablet` |
 
 Step 6 installs into one Claude Code config folder: `$CLAUDE_CONFIG_DIR` if that is set in the shell you run it from, otherwise `~/.claude`. A person who keeps one config folder per account needs one `install` per folder, each run with that folder in `CLAUDE_CONFIG_DIR`. The desktop app reads `~/.claude`. Step 3 is per computer user and is never repeated for a Claude account.
