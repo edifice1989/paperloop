@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 470" width="1560" height="470" role="img" aria-labelledby="t d">
+  <title id="t">How paperloop works</title>
+  <desc id="d">A Claude Code session hands a plan to paperloop, a script on your laptop. Paperloop typesets it as a PDF and uploads it through remarkable-mcp to the reMarkable cloud, which syncs it to the tablet. Handwriting travels back the same way, and paperloop gives Claude images of the pages that have ink.</desc>
+  <defs>
+    <marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0b6bcb"/></marker>
+    <marker id="red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c62828"/></marker>
+    <marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1a7f37"/></marker>
+    <marker id="grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#57606a"/></marker>
+    <marker id="note" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#b3261e" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .h { font-size: 22px; font-weight: 700; }
+      .b { font-size: 15px; font-weight: 600; }
+      .s { font-size: 14.5px; fill: #57606a; }
+      .l { font-size: 14.5px; fill: #3b434b; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+      .a { font-size: 15px; }
+      .n { font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; font-size: 19px; fill: #b3261e; }
+      .box { fill: #ffffff; stroke: #d0d5dd; stroke-width: 1.5; }
+      .card { fill: #f1f3f6; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1558" height="468" rx="18" fill="#fbfaf6" stroke="#e6e3da"/>
+
+  <!-- Claude Code session -->
+  <rect class="box" x="36" y="44" width="290" height="236" rx="14"/>
+  <text class="h" x="60" y="84">Claude Code session</text>
+  <rect class="card" x="60" y="104" width="242" height="46" rx="8"/>
+  <text class="b" x="74" y="124">Plan mode</text>
+  <text class="s" x="74" y="142">Claude presents a plan</text>
+  <rect class="card" x="60" y="158" width="242" height="46" rx="8"/>
+  <text class="b" x="74" y="178">Hooks</text>
+  <text class="s" x="74" y="196">run when the plan is shown</text>
+  <rect class="card" x="60" y="212" width="242" height="46" rx="8"/>
+  <text class="b m" x="74" y="232">/ink</text>
+  <text class="s" x="74" y="250">fetch your notes by hand</text>
+
+  <!-- session <-> paperloop -->
+  <line x1="332" y1="130" x2="444" y2="130" stroke="#0b6bcb" stroke-width="2.5" marker-end="url(#blue)"/>
+  <text class="a" x="388" y="120" text-anchor="middle">plan</text>
+  <line x1="444" y1="200" x2="332" y2="200" stroke="#1a7f37" stroke-width="2.5" marker-end="url(#green)"/>
+  <text class="a" x="388" y="222" text-anchor="middle">pages with ink</text>
+
+  <!-- paperloop -->
+  <rect class="box" x="450" y="44" width="450" height="236" rx="14"/>
+  <text class="h" x="474" y="84">paperloop</text>
+  <text class="s" x="590" y="84">one script on your laptop, no server</text>
+  <rect class="card" x="474" y="104" width="195" height="154" rx="8"/>
+  <text class="b m" x="490" y="130">send</text>
+  <text class="l" x="490" y="158">typesets the PDF</text>
+  <text class="l" x="490" y="180">uploads it</text>
+  <text class="l" x="490" y="202">skips unchanged plans</text>
+  <text class="l" x="490" y="224">only from listed projects</text>
+  <rect class="card" x="681" y="104" width="195" height="154" rx="8"/>
+  <text class="b m" x="697" y="130">watch</text>
+  <text class="l" x="697" y="158">polls for changes</text>
+  <text class="l" x="697" y="180">finds the pages with ink</text>
+  <text class="l" x="697" y="202">renders them as images</text>
+  <text class="l" x="697" y="224">stops once you approve</text>
+
+  <!-- paperloop <-> cloud -->
+  <line x1="906" y1="130" x2="1004" y2="130" stroke="#0b6bcb" stroke-width="2.5" marker-end="url(#blue)"/>
+  <text class="a" x="955" y="120" text-anchor="middle">PDF</text>
+  <line x1="1004" y1="200" x2="906" y2="200" stroke="#c62828" stroke-width="2.5" marker-end="url(#red)"/>
+  <text class="a" x="955" y="222" text-anchor="middle">ink</text>
+
+  <!-- reMarkable cloud -->
+  <path d="M1010 70 v200 a90 18 0 0 0 180 0 v-200" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+  <ellipse cx="1100" cy="70" rx="90" ry="18" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+  <text class="h" x="1100" y="158" text-anchor="middle">reMarkable</text>
+  <text class="h" x="1100" y="184" text-anchor="middle">cloud</text>
+  <text class="s" x="1100" y="216" text-anchor="middle">“Claude plans” folder</text>
+
+  <!-- cloud <-> tablet -->
+  <line x1="1196" y1="130" x2="1294" y2="130" stroke="#0b6bcb" stroke-width="2.5" marker-end="url(#blue)"/>
+  <text class="a" x="1245" y="120" text-anchor="middle">PDF</text>
+  <line x1="1294" y1="200" x2="1196" y2="200" stroke="#c62828" stroke-width="2.5" marker-end="url(#red)"/>
+  <text class="a" x="1245" y="222" text-anchor="middle">ink</text>
+
+  <!-- tablet -->
+  <rect x="1300" y="30" width="200" height="270" rx="16" fill="#3a3d42"/>
+  <rect x="1311" y="41" width="178" height="248" rx="7" fill="#f7f6f1"/>
+  <rect x="1325" y="58" width="96" height="9" rx="2" fill="#4a4f57"/>
+  <g fill="#bcc0c7">
+    <rect x="1325" y="82" width="118" height="6" rx="2"/>
+    <rect x="1325" y="96" width="110" height="6" rx="2"/>
+    <rect x="1325" y="110" width="118" height="6" rx="2"/>
+    <rect x="1325" y="124" width="72" height="6" rx="2"/>
+    <rect x="1325" y="170" width="118" height="6" rx="2"/>
+    <rect x="1325" y="184" width="104" height="6" rx="2"/>
+    <rect x="1325" y="198" width="118" height="6" rx="2"/>
+    <rect x="1325" y="212" width="90" height="6" rx="2"/>
+    <rect x="1325" y="226" width="112" height="6" rx="2"/>
+  </g>
+  <rect x="1325" y="150" width="60" height="8" rx="2" fill="#4a4f57"/>
+  <rect x="1325" y="262" width="150" height="4" rx="2" fill="#d9dce1"/>
+  <g fill="none" stroke="#c62828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1321 99 c2 -11 40 -13 78 -11 c36 2 44 8 42 14 c-3 9 -44 12 -78 10 c-30 -2 -45 -5 -42 -13 z"/>
+    <path d="M1441 96 c8 -8 14 -10 20 -8"/>
+    <path d="M1452 74 q4 -6 8 0 t8 0 t8 0"/>
+    <path d="M1452 86 q4 -6 8 0 t8 0 t7 0"/>
+    <path d="M1325 220 q12 5 30 1 t34 2 t26 -1"/>
+    <path d="M1452 180 l0 34 m-6 -8 l6 8 l6 -8"/>
+  </g>
+  <text class="h" x="1400" y="336" text-anchor="middle" style="font-size:20px">reMarkable Paper Pro</text>
+  <text class="s" x="1400" y="358" text-anchor="middle">write, then close the document</text>
+
+  <!-- remarkable-mcp -->
+  <line x1="560" y1="286" x2="560" y2="352" stroke="#57606a" stroke-width="2.5" marker-start="url(#grey)" marker-end="url(#grey)"/>
+  <text class="a" x="574" y="324">every cloud call</text>
+  <rect class="box" x="450" y="358" width="330" height="80" rx="14"/>
+  <text class="m" x="474" y="390" style="font-size:18px">remarkable-mcp</text>
+  <text class="s" x="474" y="416">community tool for the reMarkable cloud</text>
+
+  <!-- handwritten notes -->
+  <text class="n" x="52" y="352">No OCR service needed:</text>
+  <text class="n" x="52" y="378">Claude reads the page images itself.</text>
+  <path d="M262 334 C 300 300, 330 262, 372 232" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-linecap="round" marker-end="url(#note)"/>
+  <text class="n" x="838" y="382">Nothing leaves the laptop from a</text>
+  <text class="n" x="838" y="408">project you have not listed.</text>
+  <path d="M832 388 C 770 340, 700 320, 612 262" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-linecap="round" marker-end="url(#note)"/>
+</svg>

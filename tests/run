@@ -1,0 +1,6 @@
+#!/bin/sh
+# Offline tests: no tablet, no account. uv fetches the packages on first run.
+# The two page tests need pango (macOS: brew install pango).
+cd "$(dirname "$0")/.." && exec uv run --quiet \
+  --with pytest --with pypdf --with 'mcp>=2' --with 'markdown-it-py>=3' --with 'weasyprint>=62' \
+  pytest tests "$@"

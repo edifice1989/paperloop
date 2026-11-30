@@ -1,0 +1,32 @@
+/* Page is the Paper Pro screen at 1:1 (1620x2160 px at 229 ppi), so the
+   tablet shows it without scaling. The wide right margin is for handwriting. */
+@page {
+  size: 179.7mm 239.6mm;
+  margin: 13mm 50mm 15mm 12mm;
+  /* content is set per document: the name that finds its ink again */
+  @bottom-left {
+    font: 8pt "Helvetica Neue", sans-serif;
+    color: #555;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " / " counter(pages);
+    font: 8pt "Helvetica Neue", sans-serif;
+    color: #555;
+  }
+}
+
+html { font: 11.5pt/1.42 "Charter", "Iowan Old Style", Georgia, serif; color: #000; }
+body { margin: 0; }
+
+h1 { font-size: 19pt; line-height: 1.15; margin: 0 0 3mm; padding-bottom: 2mm; border-bottom: 0.6pt solid #000; }
+h2 { font-size: 14pt; margin: 6mm 0 1.5mm; }
+h3 { font-size: 12pt; margin: 4mm 0 1mm; }
+h1, h2, h3 { break-after: avoid; }
+p, ul, ol { margin: 0 0 2.5mm; }
+li { margin-bottom: 1mm; }
+
+code, pre { font: 9.5pt/1.35 "Menlo", monospace; }
+pre { padding: 2mm; border: 0.5pt solid #888; white-space: pre-wrap; break-inside: avoid; }
+
+table { border-collapse: collapse; font-size: 10pt; margin-bottom: 3mm; }
+th, td { border: 0.5pt solid #888; padding: 1mm 2mm; text-align: left; vertical-align: top; }

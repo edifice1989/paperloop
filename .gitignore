@@ -1,0 +1,12 @@
+# Runtime state: local paths, logs and handwriting. Never commit these.
+state.json
+approvals.tsv
+projects.txt
+hook.log
+hold
+ink/
+
+__pycache__/
+.pytest_cache/
+.venv/
+.DS_Store
