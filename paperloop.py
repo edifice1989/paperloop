@@ -4,7 +4,7 @@
 # ///
 """Send Claude Code plans to a reMarkable tablet and bring the handwriting back.
 
-  uv run paperloop.py install          add the hooks and the /ink skill to ~/.claude (uninstall removes them)
+  uv run paperloop.py install          add the hooks and the /ink skill to Claude Code (uninstall removes them)
   uv run paperloop.py allow [FOLDER]   send plans from this project folder (default: the current one)
   uv run paperloop.py hook [--hold]    PreToolUse hook for ExitPlanMode (hook JSON on stdin)
   uv run paperloop.py approved         PostToolUse hook for ExitPlanMode: stop watching that plan
@@ -43,8 +43,6 @@ PROJECTS_FILE = HERE / "projects.txt"
 HOLD_FLAG = HERE / "hold"
 INK_DIR = HERE / "ink"
 HOOK_LOG = HERE / "hook.log"
-SETTINGS_FILE = Path.home() / ".claude" / "settings.json"
-SKILL_FILE = Path.home() / ".claude" / "skills" / "ink" / "SKILL.md"
 TABLET_FOLDER = "/Claude plans"
 ARCHIVE_FOLDER = f"{TABLET_FOLDER}/Archive"
 POLL_SECONDS = 20
@@ -462,6 +460,19 @@ def allow(folder: Path) -> None:
 
 # --- installing into Claude Code ---
 
+def claude_home() -> Path:
+    """Claude Code's config folder. People who keep one per account select it with CLAUDE_CONFIG_DIR."""
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude").expanduser()
+
+
+def settings_file() -> Path:
+    return claude_home() / "settings.json"
+
+
+def skill_file() -> Path:
+    return claude_home() / "skills" / "ink" / "SKILL.md"
+
+
 def hook_entries() -> dict[str, list[dict]]:
     """The entries Claude Code runs around plan approval, with this checkout's absolute paths."""
     def run(*arguments: str) -> dict:
@@ -490,7 +501,7 @@ def without_ours(groups: list[dict]) -> list[dict]:
 
 
 def write_settings(installing: bool) -> None:
-    settings = json.loads(SETTINGS_FILE.read_text()) if SETTINGS_FILE.exists() else {}
+    settings = json.loads(settings_file().read_text()) if settings_file().exists() else {}
     hooks = settings.get("hooks", {})
     for event, entries in hook_entries().items():
         hooks[event] = without_ours(hooks.get(event, []))
@@ -499,33 +510,33 @@ def write_settings(installing: bool) -> None:
     settings["hooks"] = {event: groups for event, groups in hooks.items() if groups}
     if not settings["hooks"]:
         del settings["hooks"]
-    SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    SETTINGS_FILE.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
+    settings_file().parent.mkdir(parents=True, exist_ok=True)
+    settings_file().write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
 
 
 def skill_is_ours() -> bool:
-    return not SKILL_FILE.exists() or "paperloop.py" in SKILL_FILE.read_text()
+    return not skill_file().exists() or "paperloop.py" in skill_file().read_text()
 
 
 def install() -> None:
     write_settings(installing=True)
-    print(f"hooks added to {SETTINGS_FILE}")
+    print(f"hooks added to {settings_file()}")
     if skill_is_ours():
-        SKILL_FILE.parent.mkdir(parents=True, exist_ok=True)
-        SKILL_FILE.write_text(
+        skill_file().parent.mkdir(parents=True, exist_ok=True)
+        skill_file().write_text(
             (HERE / "skill" / "SKILL.md").read_text().replace("{{PAPERLOOP}}", str(HERE / "paperloop.py"))
         )
-        print(f"/ink skill written to {SKILL_FILE}")
+        print(f"/ink skill written to {skill_file()}")
     else:
-        print(f"{SKILL_FILE} belongs to another skill and was left alone: /ink is not installed")
+        print(f"{skill_file()} belongs to another skill and was left alone: /ink is not installed")
     PROJECTS_FILE.touch()
     print("no project is allowed yet: run `allow` in each project whose plans may go to the tablet")
 
 
 def uninstall() -> None:
     write_settings(installing=False)
-    if SKILL_FILE.exists() and skill_is_ours():
-        SKILL_FILE.unlink()
+    if skill_file().exists() and skill_is_ours():
+        skill_file().unlink()
     print(f"hooks and /ink skill removed; {PROJECTS_FILE.name} and the pairing in ~/.rmapi are untouched")
 
 
